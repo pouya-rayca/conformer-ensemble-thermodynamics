@@ -27,3 +27,9 @@ Provide energies in kcal/mol, temperatures in kelvin and one scalar observable p
 ## Scope
 
 The levels and observables are fixed across temperature. No vibrational, solvent or kinetic model is implied. Count symmetry-equivalent minima once when multiplicity is explicit. The example uses synthetic data. Its results are a check on the implementation and carry no empirical performance claim.
+
+## Validation study
+
+Propagate correlated energy errors into population intervals. Use a shared normal factor for common-mode error and independent residuals for level-specific error. The same energy draws are used at every temperature. Report central 95% simulation intervals conditional on the supplied uncertainty model.
+
+See the [analysis](ensemblethermo/audit.py) and [regression cases](tests/test_audit.py). The command includes these results under `audit`.
