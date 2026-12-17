@@ -32,6 +32,6 @@ def audit(data, result):
     for t in temps:
         p, _ = distribution(draws, g, t)
         rows.append(
-            dict(kelvin=float(t), signal=interval(p @ a), population=interval(p))
+            {"kelvin": float(t), "signal": interval(p @ a), "population": interval(p)}
         )
     return {"quantiles": [0.025, 0.5, 0.975], "temperatures": rows}

@@ -33,17 +33,17 @@ def summarize(e, g, a, t):
     u = p @ e
     centered = e - u
     entropy = -R * (p[p > 0] @ np.log(p[p > 0] / g[p > 0]))
-    return dict(
-        kelvin=float(t),
-        population=p.tolist(),
-        mean_energy=float(u),
-        free_energy=float(f),
-        entropy=float(entropy),
-        effective_microstates=float(np.exp(entropy / R)),
-        heat_capacity=float(p @ centered**2 / (R * t * t)),
-        signal=float(p @ a),
-        slope=float(p @ (centered * (a - p @ a)) / (R * t * t)),
-    )
+    return {
+        "kelvin": float(t),
+        "population": p.tolist(),
+        "mean_energy": float(u),
+        "free_energy": float(f),
+        "entropy": float(entropy),
+        "effective_microstates": float(np.exp(entropy / R)),
+        "heat_capacity": float(p @ centered**2 / (R * t * t)),
+        "signal": float(p @ a),
+        "slope": float(p @ (centered * (a - p @ a)) / (R * t * t)),
+    }
 
 
 def analyze(data):
