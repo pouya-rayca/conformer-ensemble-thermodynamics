@@ -1,47 +1,53 @@
-# Ensemble Thermo
+# Conformer populations and thermal response from uncertain energies
 
-Compute conformer populations, effective ensemble sizes and temperature responses from discrete energy levels.
+Two low-energy conformers can have very different signals. A small uncertainty in their separation may matter more than a much larger uncertainty shared by both. This package follows that difference through to the observable.
 
-## Research question
+Compute conformer populations, effective ensemble sizes and temperature responses from discrete energy levels. The package runs as a Python command or as a local experiment service. The included study uses synthetic examples.
 
-Which conformer groups drive a temperature-dependent signal? Treat each group as a discrete level with a multiplicity. Normalize log weights log(g) − E/(RT) using log-sum-exp. The response derivative is Cov(A,E)/(RT²), giving a direct check against finite differences.
+```mermaid
+flowchart LR
+    A["Discrete energy levels"]
+    B["Shifted log weights"]
+    C["Normalized population"]
+    D["Temperature derivative"]
+    E["Perturbed energy draws"]
+    A --> B --> C --> D --> E
+```
 
-## Run an experiment
+## Run the study
 
-Use Python 3.11 or 3.12. The example runs locally without API keys or a network connection after installation.
+Use Python 3.11 or 3.12 from the repository root.
 
 ```sh
 python -m venv .venv
 . .venv/bin/activate
-python -m pip install -e '.[test]'
+python -m pip install -e '.[test,service]'
 ensemble-thermo examples/input.json
+python -m ensemblethermo.experiment
 python -m pytest -q
 ```
 
-[Input fixture](examples/input.json) · [Example output](examples/report.json) · [Implementation](ensemblethermo/model.py)
+The first command after installation reads [this input](examples/input.json) and writes a JSON report to standard output. The second runs the [controlled study](ensemblethermo/experiment.py). Compare your output with the [reference report](examples/report.json) and [recorded experiment](examples/experiment.json). Minor floating-point differences can occur across numerical libraries.
 
-## Data and interpretation
+## What to look for
 
-Provide energies in kcal/mol, temperatures in kelvin and one scalar observable per level. Multiplicities are positive integers. Entropy includes microstate multiplicity. The effective count is exp(S/R). Free energy retains the supplied zero of energy. The fluctuation heat capacity is in kcal/(mol K).
+At 1 kcal/mol input noise, linearization estimated a signal standard deviation of 1.06. The simulation estimated 0.74.
 
-## Scope
+Sum the gradient components. They cancel because a common shift cannot change the normalized distribution. When noise is large enough to swap the ordering of low-energy states, compare the simulated mean and spread with the linear prediction before quoting an interval.
+
+## Read the implementation
+
+| Question | Start here |
+| --- | --- |
+| Which assumptions drive the result? | [Derivation, worked example and failure modes](docs/methods.md) |
+| What does the estimator actually compute? | [Core implementation](ensemblethermo/model.py) and [audit](ensemblethermo/audit.py) |
+| Which checks are independent? | [Verification protocol](docs/verification.md) and [Rust computation](native/check.rs) |
+| How are runs stored and compared? | [Architecture and transaction model](docs/architecture.md) |
+| How do I replay a batch? | [Operator guide](docs/operations.md) |
+| How do I challenge the assumptions? | [Tests](tests) and [experiment design](docs/experiment.md) |
+
+## Scope and provenance
 
 The levels and observables are fixed across temperature. No vibrational, solvent or kinetic model is implied. Count symmetry-equivalent minima once when multiplicity is explicit. The example uses synthetic data. Its results are a check on the implementation and carry no empirical performance claim.
 
-## Validation study
-
-Propagate correlated energy errors into population intervals. Use a shared normal factor for common-mode error and independent residuals for level-specific error. The same energy draws are used at every temperature. Report central 95% simulation intervals conditional on the supplied uncertainty model.
-
-See the [analysis](ensemblethermo/audit.py) and [regression cases](tests/test_audit.py). The command includes these results under `audit`.
-
-## Reproduce the experiment
-
-**Measure when first-order uncertainty propagation breaks down**
-
-Differentiate the ensemble signal with respect to each level energy. Compare its delta-method standard deviation with an independent Monte Carlo estimate at three noise scales. The output also records the nonlinear shift in the mean signal. Linearization uses local gradients and can miss population switching.
-
-```sh
-python -m ensemblethermo.experiment
-```
-
-[Experiment code](ensemblethermo/experiment.py) · [Recorded results](examples/experiment.json) · [Checks](tests/test_experiment.py)
+This research prototype includes AI-assisted code and documentation. The model, audit, experiment and Rust calculation are specific to this project. The local run service, Go client and Java comparison utility follow a shared implementation across the portfolio so each repository can run independently.
