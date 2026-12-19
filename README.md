@@ -33,3 +33,15 @@ The levels and observables are fixed across temperature. No vibrational, solvent
 Propagate correlated energy errors into population intervals. Use a shared normal factor for common-mode error and independent residuals for level-specific error. The same energy draws are used at every temperature. Report central 95% simulation intervals conditional on the supplied uncertainty model.
 
 See the [analysis](ensemblethermo/audit.py) and [regression cases](tests/test_audit.py). The command includes these results under `audit`.
+
+## Reproduce the experiment
+
+**Measure when first-order uncertainty propagation breaks down**
+
+Differentiate the ensemble signal with respect to each level energy. Compare its delta-method standard deviation with an independent Monte Carlo estimate at three noise scales. The output also records the nonlinear shift in the mean signal. Linearization uses local gradients and can miss population switching.
+
+```sh
+python -m ensemblethermo.experiment
+```
+
+[Experiment code](ensemblethermo/experiment.py) · [Recorded results](examples/experiment.json) · [Checks](tests/test_experiment.py)
