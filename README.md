@@ -2,7 +2,17 @@
 
 Two low-energy conformers can have very different signals. A small uncertainty in their separation may matter more than a much larger uncertainty shared by both. This package follows that difference through to the observable.
 
-Compute conformer populations, effective ensemble sizes and temperature responses from discrete energy levels. The package runs as a Python command or as a local experiment service. The included study uses synthetic examples.
+[Replicate the comparison](RESEARCH.md) · [Run locally](#run-the-study) · [Methods](docs/methods.md) · [Verification](docs/verification.md) · [Service guide](docs/operations.md)
+
+## What changes when three microstates become one?
+
+A common shift of 10 kcal/mol leaves the 298.15 K signal unchanged. Reducing the second level’s multiplicity from three to one moves the signal from **1.188 to 0.938**. The distinction matters when a conformer list is deduplicated. [See the sensitivity analysis →](RESEARCH.md)
+
+## How many independent frames does the trajectory contain?
+
+A [four-well simulation](overlap/results.json) holds equilibrium distributions fixed and varies time correlation. Treating strongly correlated frames as independent gave 32.5% coverage for nominal 95% intervals. Grouping 64 consecutive frames raised it to 91.9%.
+
+[Multistate reweighting and correlated uncertainty](overlap/README.md) · [Study implementation](overlap/)
 
 ```mermaid
 flowchart LR
@@ -13,18 +23,6 @@ flowchart LR
     E["Perturbed energy draws"]
     A --> B --> C --> D --> E
 ```
-
-## Additional analysis
-
-**[Relaxation after a temperature jump](docs/advanced-computation.md)**
-
-Equilibrium populations describe the late-time limit of a reversible, connected model. They cannot answer how long the population retains memory of a previous temperature. The [Go solver](science/main.go) starts at one equilibrium, switches the temperature instantaneously and follows the transient signal through a supplied network of barriers.
-
-```sh
-go run ./science < science/jump.json
-```
-
-[Go implementation](science/main.go) · [Test cases](science/main_test.go) · [Example result](science/result.json)
 
 ## Run the study
 
@@ -46,6 +44,16 @@ The first command after installation reads [this input](examples/input.json) and
 At 1 kcal/mol input noise, linearization estimated a signal standard deviation of 1.06. The simulation estimated 0.74.
 
 Sum the gradient components. They cancel because a common shift cannot change the normalized distribution. When noise is large enough to swap the ordering of low-energy states, compare the simulated mean and spread with the linear prediction before quoting an interval.
+
+## [Relaxation after a temperature jump](docs/advanced-computation.md)
+
+Equilibrium populations describe the late-time limit of a reversible, connected model. They cannot answer how long the population retains memory of a previous temperature. The [Go solver](science/main.go) starts at one equilibrium, switches the temperature instantaneously and follows the transient signal through a supplied network of barriers.
+
+```sh
+go run ./science < science/jump.json
+```
+
+[Go implementation](science/main.go) · [Test cases](science/main_test.go) · [Example result](science/result.json)
 
 ## Read the implementation
 
