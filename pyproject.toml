@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ensemble-thermo"
+description = "Compute conformer populations, effective ensemble sizes and temperature responses from discrete energy levels."
+version = "0.1.0"
+requires-python = ">=3.11"
+dependencies = ['numpy', 'scipy']
+
+[project.optional-dependencies]
+test = ["pytest>=8"]
+
+[project.scripts]
+ensemble-thermo = "ensemblethermo.__main__:main"
+
+[tool.setuptools]
+packages = ["ensemblethermo"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
