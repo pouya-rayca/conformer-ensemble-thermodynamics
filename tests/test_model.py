@@ -5,7 +5,12 @@ from ensemblethermo.model import R, analyze
 
 
 def study(t=300, **changes):
-    d = dict(energy=[0, 1], degeneracy=[1, 2], temperature=[t], observable=[1, 2])
+    d = {
+        "energy": [0, 1],
+        "degeneracy": [1, 2],
+        "temperature": [t],
+        "observable": [1, 2],
+    }
     return analyze(d | changes)["levels"][0]
 
 

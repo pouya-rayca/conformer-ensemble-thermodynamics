@@ -1,0 +1,1 @@
+{"id":"ensemble-thermo-01","series":"demo","data":{"energy":[0.0,0.75,1.88,2.4],"degeneracy":[1,3,2,1],"observable":[0.6,1.8,2.2,0.3],"temperature":[260,298.15,350],"sigma":[0.1,0.35,0.35,0.6],"correlation":0.4,"draws":3000,"seed":82}}
