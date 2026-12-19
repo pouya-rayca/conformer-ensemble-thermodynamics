@@ -25,12 +25,12 @@ def experiment():
         p, _ = distribution(e + scale * noise, g, t)
         obs = p @ signal
         rows.append(
-            dict(
-                sigma=scale,
-                linear_sd=float(scale * np.linalg.norm(grad)),
-                simulated_sd=float(obs.std(ddof=1)),
-                mean_shift=float(obs.mean() - base),
-            )
+            {
+                "sigma": scale,
+                "linear_sd": float(scale * np.linalg.norm(grad)),
+                "simulated_sd": float(obs.std(ddof=1)),
+                "mean_shift": float(obs.mean() - base),
+            }
         )
     return rows
 
