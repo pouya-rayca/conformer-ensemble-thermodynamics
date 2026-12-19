@@ -1,5 +1,7 @@
 # Conformer populations and thermal response from uncertain energies
 
+[![Tracked source bytes by language, including tests](docs/source-bytes.svg)](#implementation-map)
+
 Two low-energy conformers can have very different signals. A small uncertainty in their separation may matter more than a much larger uncertainty shared by both. This package follows that difference through to the observable.
 
 Compute conformer populations, effective ensemble sizes and temperature responses from discrete energy levels. The package runs as a Python command or as a local experiment service. The included study uses synthetic examples.
@@ -18,7 +20,7 @@ flowchart LR
 
 **[Relaxation after a temperature jump](docs/advanced-computation.md)**
 
-Equilibrium populations describe the late-time limit of a reversible, connected model. They cannot answer how long the population retains memory of a previous temperature. The [Go solver](../science/main.go) starts at one equilibrium, switches the temperature instantaneously and follows the transient signal through a supplied network of barriers.
+Equilibrium populations describe the late-time limit of a reversible, connected model. They cannot answer how long the population retains memory of a previous temperature. The [Go solver](science/main.go) starts at one equilibrium, switches the temperature instantaneously and follows the transient signal through a supplied network of barriers.
 
 ```sh
 go run ./science < science/jump.json
@@ -27,6 +29,8 @@ go run ./science < science/jump.json
 [Go implementation](science/main.go) · [Test cases](science/main_test.go) · [Example result](science/result.json)
 
 ## Implementation map
+
+The chart counts bytes in tracked source and test files by extension. It excludes data, documentation, lockfiles and workflow configuration. Rebuild it from the repository root with `python scripts/source_bytes.py` after staging new files. GitHub Linguist uses its own classification rules.
 
 | Language | Module | Responsibility |
 | --- | --- | --- |
