@@ -17,10 +17,10 @@ test = ["pytest>=8", "httpx2>=2", "fastapi>=0.168", "starlette>=1.11", "sqlalche
 ensemble-thermo = "ensemblethermo.__main__:main"
 
 [tool.setuptools]
-packages = ["ensemblethermo"]
+packages = ["ensemblethermo", "overlap"]
 
 [tool.pytest.ini_options]
-testpaths = ["tests"]
+testpaths = ["tests", "overlap/tests"]
 
 [tool.setuptools.package-data]
 ensemblethermo = ["schema.sql"]
