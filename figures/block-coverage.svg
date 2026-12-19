@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="375" viewBox="0 0 960 375" role="img" aria-labelledby="title description">
+<title id="title">Correlated frames change the interval</title>
+<desc id="description">For correlated trajectories, coverage rises from 32.5% to 91.88% as the block length grows from 1 to 64 frames.</desc>
+<rect width="960" height="375" rx="16" fill="#161c32"/>
+<text x="34" y="46" fill="#f1f7ff" font-family="Arial, Helvetica, sans-serif" font-size="26" font-weight="700" text-anchor="start">Correlated frames change the interval</text>
+<circle cx="51" cy="79" r="6" fill="#55deca"/>
+<text x="66" y="85" fill="#f1f7ff" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="550" text-anchor="start">Independent frames</text>
+<circle cx="292" cy="79" r="6" fill="#ffb56b"/>
+<text x="307" y="85" fill="#f1f7ff" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="550" text-anchor="start">Lag-one correlation 0.9</text>
+<text x="88" y="282.25" fill="#b3c4d5" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="450" text-anchor="end">30%</text>
+<line x1="102" y1="276.25" x2="918" y2="276.25" stroke="#35455c" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="88" y="235.25" fill="#b3c4d5" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="450" text-anchor="end">50%</text>
+<line x1="102" y1="229.25" x2="918" y2="229.25" stroke="#35455c" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="88" y="188.25" fill="#b3c4d5" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="450" text-anchor="end">70%</text>
+<line x1="102" y1="182.25" x2="918" y2="182.25" stroke="#35455c" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="88" y="129.5" fill="#b3c4d5" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="450" text-anchor="end">95%</text>
+<line x1="102" y1="123.5" x2="918" y2="123.5" stroke="#b3c4d5" stroke-width="1.5" stroke-dasharray="5 4"/>
+<line x1="194" y1="120.562" x2="502" y2="124.957" stroke="#55deca" stroke-width="3"/>
+<line x1="502" y1="124.957" x2="810" y2="126.438" stroke="#55deca" stroke-width="3"/>
+<circle cx="194" cy="120.562" r="6" fill="#55deca"/>
+<text x="194" y="106.562" fill="#55deca" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="650" text-anchor="middle">96.25%</text>
+<circle cx="502" cy="124.957" r="6" fill="#55deca"/>
+<text x="502" y="110.957" fill="#55deca" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="650" text-anchor="middle">94.38%</text>
+<circle cx="810" cy="126.438" r="6" fill="#55deca"/>
+<text x="810" y="112.438" fill="#55deca" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="650" text-anchor="middle">93.75%</text>
+<line x1="194" y1="270.375" x2="502" y2="139.644" stroke="#ffb56b" stroke-width="3"/>
+<line x1="502" y1="139.644" x2="810" y2="130.832" stroke="#ffb56b" stroke-width="3"/>
+<circle cx="194" cy="270.375" r="6" fill="#ffb56b"/>
+<text x="208" y="281.375" fill="#ffb56b" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="650" text-anchor="start">32.50%</text>
+<circle cx="502" cy="139.644" r="6" fill="#ffb56b"/>
+<text x="502" y="165.644" fill="#ffb56b" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="650" text-anchor="middle">88.13%</text>
+<circle cx="810" cy="130.832" r="6" fill="#ffb56b"/>
+<text x="810" y="156.832" fill="#ffb56b" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="650" text-anchor="middle">91.88%</text>
+<text x="194" y="304" fill="#f1f7ff" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="450" text-anchor="middle">1 frame</text>
+<text x="502" y="304" fill="#f1f7ff" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="450" text-anchor="middle">16 frames</text>
+<text x="810" y="304" fill="#f1f7ff" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="450" text-anchor="middle">64 frames</text>
+<line x1="34" y1="321" x2="926" y2="321" stroke="#35455c" stroke-width="1"/>
+<text x="34" y="354" fill="#b3c4d5" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="450" text-anchor="start">Nominal interval coverage is 95%   ·   160 synthetic experiments per correlation condition</text>
+</svg>

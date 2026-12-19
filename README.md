@@ -1,73 +1,178 @@
-# Conformer populations and thermal response from uncertain energies
+# Conformer populations, thermal response and the memory of a trajectory
 
-Two low-energy conformers can have very different signals. A small uncertainty in their separation may matter more than a much larger uncertainty shared by both. This package follows that difference through to the observable.
+At 260 K the lowest level in a four-level ensemble carries 56.7% of the population. At 350 K the level above it becomes the most populated, even though its energy stays 0.75 kcal/mol higher. The explanation is in the state count. The second level represents three microstates.
 
-[Replicate the comparison](RESEARCH.md) · [Run locally](#run-the-study) · [Methods](docs/methods.md) · [Verification](docs/verification.md) · [Service guide](docs/operations.md)
+That small reversal connects three calculations in this repository. The first finds the equilibrium signal from a list of energies. The second follows the same ensemble after a sudden temperature change. The third estimates relative free energies from sampled configurations and measures what happens to uncertainty when adjacent frames resemble each other.
 
-## What changes when three microstates become one?
+| Start with | Calculation | Evidence to examine |
+|---|---|---|
+| A finite list of states | [Canonical statistics](ensemblethermo/model.py) | [Populations and signals](examples/report.json) |
+| State energies with errors | [Correlated draws](ensemblethermo/audit.py) | [Linearization experiment](examples/experiment.json) |
+| A reversible network of transitions | [Temperature jump](science/main.go) | [Time-dependent response](science/result.json) |
+| Reduced potentials along trajectories | [Multistate estimator](overlap/solver.py) | [Coverage against an analytic answer](overlap/results.json) |
 
-A common shift of 10 kcal/mol leaves the 298.15 K signal unchanged. Reducing the second level’s multiplicity from three to one moves the signal from **1.188 to 0.938**. The distinction matters when a conformer list is deduplicated. [See the sensitivity analysis →](RESEARCH.md)
-
-## How many independent frames does the trajectory contain?
-
-A [four-well simulation](overlap/results.json) holds equilibrium distributions fixed and varies time correlation. Treating strongly correlated frames as independent gave 32.5% coverage for nominal 95% intervals. Grouping 64 consecutive frames raised it to 91.9%.
-
-[Multistate reweighting and correlated uncertainty](overlap/README.md) · [Study implementation](overlap/)
-
-```mermaid
-flowchart LR
-    A["Discrete energy levels"]
-    B["Shifted log weights"]
-    C["Normalized population"]
-    D["Temperature derivative"]
-    E["Perturbed energy draws"]
-    A --> B --> C --> D --> E
-```
+The numbers below come from controlled examples. The level energies, barriers, signal values and trajectories are synthetic. Each calculation has its own input contract and physical interpretation.
 
 ## Run the study
 
-Use Python 3.11 or 3.12 from the repository root.
+Use Python 3.11 or 3.12 from the repository root. The first report includes both exact sums for specified energies and Monte Carlo summaries for uncertain energies. The second analysis runs a separate three-level stress test.
 
 ```sh
 python -m venv .venv
 . .venv/bin/activate
 python -m pip install -e '.[test,service]'
-ensemble-thermo examples/input.json
-python -m ensemblethermo.experiment
+ensemble-thermo examples/input.json > equilibrium.json
+python -m ensemblethermo.experiment > linearization.json
 python -m pytest -q
 ```
 
-The first command after installation reads [this input](examples/input.json) and writes a JSON report to standard output. The second runs the [controlled study](ensemblethermo/experiment.py). Compare your output with the [reference report](examples/report.json) and [recorded experiment](examples/experiment.json). Minor floating-point differences can occur across numerical libraries.
+Read [the four-level input](examples/input.json) beside the output. The `energy`, `degeneracy`, `observable` and `sigma` arrays all describe levels in the same order. The `temperature` array instead describes evaluation points in kelvin. Energies and their standard deviations use kcal/mol. The observable can use any single consistent unit.
 
-## What to look for
+## The arithmetic behind the crossing
 
-At 1 kcal/mol input noise, linearization estimated a signal standard deviation of 1.06. The simulation estimated 0.74.
+For level $i$ with multiplicity $g_i$ and energy $E_i$, the population is proportional to $g_i \exp(-E_i/RT)$. The code uses $R=0.00198720425864083$ kcal mol⁻¹ K⁻¹. Taking a ratio cancels the partition function. For the two lowest levels the ratio is
 
-Sum the gradient components. They cancel because a common shift cannot change the normalized distribution. When noise is large enough to swap the ordering of low-energy states, compare the simulated mean and spread with the linear prediction before quoting an interval.
+$$
+\frac{p_1}{p_0}=3\exp\left(-\frac{0.75}{RT}\right).
+$$
 
-## [Relaxation after a temperature jump](docs/advanced-computation.md)
+The populations are equal at $T=0.75/(R\log 3)$, approximately **343.5 K**. Adding higher levels changes both probabilities but leaves this ratio intact. It is an easy calculation to repeat before trusting a numerical implementation.
 
-Equilibrium populations describe the late-time limit of a reversible, connected model. They cannot answer how long the population retains memory of a previous temperature. The [Go solver](science/main.go) starts at one equilibrium, switches the temperature instantaneously and follows the transient signal through a supplied network of barriers.
+```mermaid
+flowchart TD
+    A["Seven microstates"] --> B["Level 0 × 1"]
+    A --> C["Level 1 × 3"]
+    A --> D["Level 2 × 2"]
+    A --> E["Level 3 × 1"]
+    B --> F["Normalize grouped weights"]
+    C --> F
+    D --> F
+    E --> F
+    F --> G["Population weighted signal"]
+```
+
+| Temperature | Level 0 | Level 1 | Level 2 | Level 3 | Mean signal |
+|---:|---:|---:|---:|---:|---:|
+| 260 K | 0.5666 | 0.3981 | 0.0298 | 0.0054 | 1.1238 |
+| 298.15 K | 0.5136 | 0.4345 | 0.0430 | 0.0089 | 1.1875 |
+| 350 K | 0.4574 | 0.4668 | 0.0613 | 0.0145 | 1.2539 |
+
+At 298.15 K, multiply each population by its signal, respectively 0.6, 1.8, 2.2 and 0.3. Level 1 contributes about 0.782 of the total 1.188 even though its population is below one half. Ranking conformers by occupancy alone can obscure which ones drive an observable.
+
+### What changes when three microstates become one?
+
+[Repeat two bookkeeping changes](RESEARCH.md). Adding 10 kcal/mol to every energy shifts the reported free energy by 10 and preserves the populations. Changing the second multiplicity from three to one reduces the room-temperature mean signal to 0.938. These checks are especially useful after converting a conformer archive into the input arrays.
+
+Multiplicity describes equivalent physical microstates. Repeated records generated by a search algorithm need a separate deduplication rule. Counting three identical records and assigning each multiplicity three would give nine copies. If you represent a group by a single level, document how you decided the members share a common energy and observable.
+
+### Why the implementation subtracts a minimum
+
+The [partition calculation](ensemblethermo/model.py) subtracts the smallest energy and normalizes log weights with log-sum-exp. It restores the energy offset in the free energy. Entropy distributes each level’s probability among its microstates. At 298.15 K the entropy corresponds to 4.011 effective microstates. A value above the number of listed levels is possible because there are seven underlying microstates.
+
+For temperature-independent energies and observables, the slope of the signal is the covariance of signal and energy divided by $RT^2$. The heat capacity uses the energy variance in the same denominator. The [methods note](docs/methods.md) gives the energy derivative. If your energies already include temperature-dependent corrections, the derivatives need additional terms.
+
+<a id="what-to-look-for"></a>
+
+## What to look for in uncertain energies
+
+The input supplies a standard deviation for each level and a common correlation parameter. The audit uses 3,000 draws at seed 82. Each draw combines one shared normal variable with independent contributions for the individual levels. It evaluates that same perturbed energy vector at every temperature.
+
+```mermaid
+flowchart LR
+    A["Shared draw"] --> C["Energy vector"]
+    B["Level noise"] --> C
+    C --> D["260 K"]
+    C --> E["298.15 K"]
+    C --> F["350 K"]
+    D --> G["Paired signals"]
+    E --> G
+    F --> G
+```
+
+The report stores marginal quantiles for each component. The componentwise upper population limits can sum to more than one because they need not come from the same draw. For a difference between two temperatures, compute that difference within each draw and take its quantiles. Subtracting separately reported marginal endpoints discards the pairing. The current report does not retain individual draws.
+
+Even perfectly correlated input errors can change a relative energy if their standard deviations differ. A single shared offset cancels only when its amplitude is identical across levels.
+
+### When a derivative stops being a useful uncertainty estimate
+
+The [controlled experiment](ensemblethermo/experiment.py) uses 30,000 independent noise vectors on three levels at 298.15 K. It scales the same vectors three ways. This isolates the effect of the perturbation magnitude.
+
+| Energy SD in kcal/mol | Linear signal SD | Simulated signal SD | Shift in mean |
+|---:|---:|---:|---:|
+| 0.01 | 0.0106 | 0.0106 | 0.00002 |
+| 0.20 | 0.2113 | 0.2072 | 0.0102 |
+| 1.00 | 1.0563 | 0.7405 | 0.1309 |
+
+A linear approximation grows without bound as its input noise increases. The exact mean signal remains between the smallest and largest level signals. Normalization also lets the mean move under symmetric energy errors. Inspect the [experiment design](docs/experiment.md) before applying a small-error formula to a broad distribution.
+
+### Check the response derivative independently
+
+The four-level model admits a direct numerical check without simulating any trajectories. Evaluate the signal just above and below 298.15 K. The symmetric difference divided by the full temperature step should agree with the reported slope of approximately 0.0014855 signal units per kelvin.
+
+```sh
+python - <<'PY'
+import json
+from pathlib import Path
+import numpy as np
+from ensemblethermo.model import analyze
+
+data = json.loads(Path("examples/input.json").read_text())
+temperature, h = 298.15, 0.01
+data["temperature"] = [temperature - h, temperature, temperature + h]
+low, center, high = analyze(data)["levels"]
+slope = (high["signal"] - low["signal"]) / (2 * h)
+np.testing.assert_allclose(slope, center["slope"], rtol=1e-6)
+print(slope)
+PY
+```
+
+Try increasing the step to several tens of kelvin to see when a secant loses agreement with the local derivative. Remove the assertion for that experiment. At the opposite extreme, excessively small steps subtract nearly equal floating-point values and can amplify roundoff. Comparing several step sizes helps distinguish a formula error from a poor choice of numerical step.
+
+## Relaxation after a temperature jump
+
+The [jump fixture](science/jump.json) starts at equilibrium at 260 K and changes the bath to 350 K. The populations are continuous across the instantaneous switch. Subsequent transitions follow the new rates. The diagram shows the four reversible channels and their **absolute saddle energies** in kcal/mol.
+
+```mermaid
+graph TD
+    A["Level 0"] ---|1.8| B["Level 1"]
+    B ---|2.1| C["Level 2"]
+    C ---|2.6| D["Level 3"]
+    D ---|3.2| A
+```
+
+Use Go 1.22 or later. Each barrier must be at least as high as both adjacent levels. The rate convention divides the attempt frequency by the source multiplicity so that forward and reverse equilibrium fluxes agree.
 
 ```sh
 go run ./science < science/jump.json
+go test ./science
 ```
 
-[Go implementation](science/main.go) · [Test cases](science/main_test.go) · [Example result](science/result.json)
+At time 1 the [recorded trajectory](science/result.json) has a mean signal of 1.2194. Its population vector is about 0.0277 away from final equilibrium in total variation. The separate Poisson tail bound is around 9 × 10⁻¹⁵. That tiny bound describes truncation in the numerical propagation. It says nothing about the reliability of the supplied barriers.
+
+The [solver notes](docs/advanced-computation.md) derive the Poisson mixture and explain why stiff networks can hit the substep limit. The [tests](science/main_test.go) compare a two-state analytic solution and exercise stationarity. Attempt frequencies here set illustrative time units. Real relaxation times would require independent rate information.
+
+## How many independent frames does the trajectory contain?
+
+![For correlated trajectories, coverage rises from 32.5% to 91.88% as the block length grows from 1 to 64 frames.](figures/block-coverage.svg)
+
+The [overlap study](overlap/README.md) begins with a different data source. Its [multistate analysis](overlap/) evaluates each pooled configuration under every sampled state. Potentials and relative free energies are dimensionless. Keep frames in time order within each source trajectory and concatenate sources in the order of `counts`.
+
+```sh
+python -m overlap fit overlap/fixture.json --block 2
+python -m overlap study --seed 712 --replications 160 > harmonic.json
+python -m pytest -q overlap/tests
+```
+
+Symmetry in the [eight-frame fixture](overlap/fixture.json) gives a zero free-energy difference and zero mean observable up to roundoff. The larger harmonic experiment has an analytic endpoint difference of 0.796574. Changing the lag-one correlation from zero to 0.9 barely changes the mean overlap gap. With individual frames treated as independent, coverage of nominal 95% intervals falls from 96.25% to 32.50%.
+
+Using blocks of 64 raises coverage in the correlated case to 91.88%. The [uncertainty calculation](overlap/uncertainty.py) needs a block length that divides each count and leaves at least two blocks per source. Two blocks can still give very unstable errors. Compare several lengths and check trajectory stationarity. Strong overlap between states and many effectively independent observations answer different questions.
 
 ## Read the implementation
 
-| Question | Start here |
-| --- | --- |
-| Which assumptions drive the result? | [Derivation, worked example and failure modes](docs/methods.md) |
-| What does the estimator actually compute? | [Core implementation](ensemblethermo/model.py) and [audit](ensemblethermo/audit.py) |
-| Which checks are independent? | [Verification protocol](docs/verification.md) and [Rust computation](native/check.rs) |
-| How are runs stored and compared? | [Architecture and transaction model](docs/architecture.md) |
-| How do I replay a batch? | [Operator guide](docs/operations.md) |
-| How do I challenge the assumptions? | [Tests](tests) and [experiment design](docs/experiment.md) |
+- **Unexpected populations.** Verify kelvin, multiplicities and kcal/mol. Run the [population tests](tests) and [independent partition check](docs/verification.md). The [Rust calculation](native/check.rs) checks the first temperature only.
+- **Invalid uncertainty input.** Supply nonnegative standard deviations aligned to the levels and a correlation between zero and one. The audit rejects simulations above ten million level draws.
+- **Repeated calculations.** The [local service guide](docs/operations.md) and [transaction model](docs/architecture.md) describe replay, run identifiers and comparison of saved measurements.
 
 ## Scope and provenance
 
-The levels and observables are fixed across temperature. No vibrational, solvent or kinetic model is implied. Count symmetry-equivalent minima once when multiplicity is explicit. The example uses synthetic data. Its results are a check on the implementation and carry no empirical performance claim.
-
-This research prototype includes AI-assisted code and documentation. The model, audit, experiment and Rust calculation are specific to this project. The local run service, Go client and Java comparison utility follow a shared implementation across the portfolio so each repository can run independently.
+The ensemble can represent only the states supplied to it. Missing conformers, inaccurate barriers and incomplete sampling can dominate numerical error. This research software and its documentation were developed with AI assistance. The local service, Go batch client and Java comparison utilities share infrastructure with related projects.
