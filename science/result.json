@@ -1,0 +1,71 @@
+{
+  "equilibrium": [
+    0.45740961454361145,
+    0.46678278372090987,
+    0.0612962521737088,
+    0.014511349561770012
+  ],
+  "uniformization_rate": 3.833129933313,
+  "trajectory": [
+    {
+      "time": 0,
+      "population": [
+        0.56664515527246,
+        0.39811892208856725,
+        0.02979129214131713,
+        0.00544463049765556
+      ],
+      "mean_observable": 1.1237753847830914,
+      "total_variation_to_equilibrium": 0.10923554072884863,
+      "cumulative_poisson_tail_bound": 0
+    },
+    {
+      "time": 0.1,
+      "population": [
+        0.5524636406545892,
+        0.40665326564455256,
+        0.03343577780204599,
+        0.007447315898812366
+      ],
+      "mean_observable": 1.139246968487093,
+      "total_variation_to_equilibrium": 0.09505402611097775,
+      "cumulative_poisson_tail_bound": 4.3401184188435647e-16
+    },
+    {
+      "time": 1,
+      "population": [
+        0.48511507264661063,
+        0.4482873137167366,
+        0.0533619877133522,
+        0.013235625923300656
+      ],
+      "mean_observable": 1.2193532690244573,
+      "total_variation_to_equilibrium": 0.02770545810299921,
+      "cumulative_poisson_tail_bound": 9.107849714307656e-15
+    },
+    {
+      "time": 10,
+      "population": [
+        0.45740972845014255,
+        0.46678270283580997,
+        0.06129622312899488,
+        0.014511345585052704
+      ],
+      "mean_observable": 1.2538597967338478,
+      "total_variation_to_equilibrium": 1.1390653110922994e-7,
+      "cumulative_poisson_tail_bound": 2.0097621625987435e-14
+    },
+    {
+      "time": 100,
+      "population": [
+        0.4574096145436115,
+        0.4667827837209097,
+        0.06129625217370877,
+        0.014511349561770007
+      ],
+      "mean_observable": 1.2538599390744947,
+      "total_variation_to_equilibrium": 1.2750217548429532e-16,
+      "cumulative_poisson_tail_bound": 2.2748851978233355e-13
+    }
+  ]
+}

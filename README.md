@@ -14,6 +14,18 @@ flowchart LR
     A --> B --> C --> D --> E
 ```
 
+## Additional analysis
+
+**[Relaxation after a temperature jump](docs/advanced-computation.md)**
+
+Equilibrium populations describe the late-time limit of a reversible, connected model. They cannot answer how long the population retains memory of a previous temperature. The [Go solver](../science/main.go) starts at one equilibrium, switches the temperature instantaneously and follows the transient signal through a supplied network of barriers.
+
+```sh
+go run ./science < science/jump.json
+```
+
+[Go implementation](science/main.go) · [Test cases](science/main_test.go) · [Example result](science/result.json)
+
 ## Implementation map
 
 | Language | Module | Responsibility |

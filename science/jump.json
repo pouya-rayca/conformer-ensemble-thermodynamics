@@ -1,0 +1,14 @@
+{
+  "energy": [0.0, 0.75, 1.88, 2.4],
+  "degeneracy": [1, 3, 2, 1],
+  "observable": [0.6, 1.8, 2.2, 0.3],
+  "initial_kelvin": 260,
+  "final_kelvin": 350,
+  "times": [0, 0.1, 1, 10, 100],
+  "barriers": [
+    {"i": 0, "j": 1, "saddle": 1.8, "attempts_per_time": 10},
+    {"i": 1, "j": 2, "saddle": 2.1, "attempts_per_time": 5},
+    {"i": 2, "j": 3, "saddle": 2.6, "attempts_per_time": 3},
+    {"i": 3, "j": 0, "saddle": 3.2, "attempts_per_time": 5}
+  ]
+}
